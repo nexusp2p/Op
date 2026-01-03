@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VTU Pro | Home</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://checkout.paystack.com/js/inline.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-slate-50 font-sans">
+
+    <div id="auth-screen" class="min-h-screen flex items-center justify-center p-6">
+        <div class="bg-white w-full max-w-md p-8 rounded-3xl shadow-xl border border-slate-100">
+            <h1 class="text-3xl font-black text-blue-600 mb-8 text-center">VTU PRO</h1>
+
+            <div id="login-form">
+                <input id="l-email" type="email" placeholder="Email" class="w-full p-4 border rounded-2xl mb-4">
+                <div class="relative mb-4">
+                    <input id="l-pass" type="password" placeholder="Password" class="w-full p-4 border rounded-2xl">
+                    <i onclick="togglePass('l-pass')" class="fas fa-eye absolute right-4 top-5 text-slate-400 cursor-pointer"></i>
+                </div>
+                <button onclick="handleLogin()" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold mb-4">Login</button>
+                <div class="flex justify-between text-sm font-bold">
+                    <span onclick="setView('reg')" class="text-blue-600 cursor-pointer">Register</span>
+                    <span onclick="setView('forgot')" class="text-red-500 cursor-pointer">Forgot Password?</span>
+                </div>
+            </div>
+
+            <div id="reg-form" class="hidden">
+                <input id="r-email" type="email" placeholder="Email" class="w-full p-4 border rounded-2xl mb-4">
+                <div class="relative mb-4">
+                    <input id="r-pass" type="password" placeholder="Password" class="w-full p-4 border rounded-2xl">
+                    <i onclick="togglePass('r-pass')" class="fas fa-eye absolute right-4 top-5 text-slate-400"></i>
+                </div>
+                <select id="r-ques" class="w-full p-4 border rounded-2xl mb-4 bg-slate-50">
+                    <option>Your favorite color?</option>
+                    <option>Your first school?</option>
+                </select>
+                <input id="r-ans" type="text" placeholder="Your Answer" class="w-full p-4 border rounded-2xl mb-6">
+                <button onclick="handleReg()" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold">Create Account</button>
+                <p onclick="setView('login')" class="text-center mt-4 text-blue-600 font-bold cursor-pointer">Back to Login</p>
+            </div>
+
+            <div id="forgot-form" class="hidden">
+                <input id="f-email" type="email" placeholder="Enter Registered Email" class="w-full p-4 border rounded-2xl mb-4">
+                <input id="f-ans" type="text" placeholder="Security Answer" class="w-full p-4 border rounded-2xl mb-6">
+                <button onclick="handleRecover()" class="w-full bg-black text-white py-4 rounded-2xl font-bold">Show Password</button>
+                <div id="res-box" class="mt-6 p-4 bg-green-100 rounded-2xl hidden text-center">
+                    <p class="text-xs">Your Password is:</p>
+                    <p id="rec-pass" class="text-xl font-bold text-green-700"></p>
+                </div>
+                <p onclick="setView('login')" class="text-center mt-4 text-blue-600 font-bold cursor-pointer">Back</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="admin-view" class="hidden min-h-screen">
+        <div class="bg-blue-900 p-6 text-white flex justify-between">
+            <h2 class="font-bold">Admin Panel</h2>
+            <button onclick="location.reload()">Logout</button>
+        </div>
+        <div class="p-6 space-y-6">
+            <div class="bg-white p-6 rounded-3xl shadow">
+                <h3 class="font-bold mb-4">Manual Wallet Credit</h3>
+                <input id="adm-target" placeholder="User Email" class="w-full p-3 border rounded-xl mb-2">
+                <input id="adm-amt" type="number" placeholder="Amount" class="w-full p-3 border rounded-xl mb-4">
+                <div class="flex gap-2">
+                    <button onclick="admAction('credit')" class="flex-1 bg-green-600 text-white py-3 rounded-xl font-bold">Credit</button>
+                    <button onclick="admAction('debit')" class="flex-1 bg-red-600 text-white py-3 rounded-xl font-bold">Debit</button>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-3xl shadow">
+                <h3 class="font-bold mb-4">Price Manager</h3>
+                <input id="p-net" placeholder="Network (MTN)" class="w-full p-3 border rounded-xl mb-2">
+                <input id="p-plan" placeholder="Plan (1GB)" class="w-full p-3 border rounded-xl mb-2">
+                <input id="p-amt" type="number" placeholder="Price" class="w-full p-3 border rounded-xl mb-4">
+                <button onclick="admAction('price')" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold">Update Price</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "https://script.google.com/macros/s/AKfycbzjI6GImHSW7s3E8Vjt2kAiq5AchY7eFnFQaAsLOmOKC2iPQk1FjM3ZbECDvfG7L6TBlw/exec";
+
+        function togglePass(id) {
+            const x = document.getElementById(id);
+            x.type = x.type === "password" ? "text" : "password";
+        }
+
+        function setView(v) {
+            ['login-form', 'reg-form', 'forgot-form'].forEach(f => document.getElementById(f).classList.add('hidden'));
+            document.getElementById(v + '-form').classList.remove('hidden');
+        }
+
+        async function handleLogin() {
+            const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ 
+                action: 'login', 
+                email: document.getElementById('l-email').value, 
+                password: document.getElementById('l-pass').value 
+            })});
+            const json = await res.json();
+            if(json.status === 'success') {
+                if(json.data.role === 'admin') {
+                    document.getElementById('auth-screen').classList.add('hidden');
+                    document.getElementById('admin-view').classList.remove('hidden');
+                } else {
+                    alert("User Dashboard Logic Connected!");
+                }
+            } else alert(json.msg);
+        }
+
+        async function handleRecover() {
+            const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ 
+                action: 'recover', 
+                email: document.getElementById('f-email').value, 
+                answer: document.getElementById('f-ans').value 
+            })});
+            const json = await res.json();
+            if(json.status === 'success') {
+                document.getElementById('res-box').classList.remove('hidden');
+                document.getElementById('rec-pass').innerText = json.data.password;
+            } else alert(json.msg);
+        }
+
+        // Rest of Registration and Admin logic here...
+    </script>
+</body>
+</html>
